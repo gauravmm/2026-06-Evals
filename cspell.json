@@ -1,0 +1,17 @@
+{
+  "version": "0.2",
+  "language": "en,en-GB",
+  "ignorePaths": [],
+  "dictionaryDefinitions": [],
+  "dictionaries": [],
+  "words": [
+    "chatbots",
+    "evals",
+    "jsonl",
+    "overfitting",
+    "rickroll",
+    "rickrolling"
+  ],
+  "ignoreWords": [],
+  "import": []
+}
