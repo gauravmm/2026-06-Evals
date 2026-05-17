@@ -28,20 +28,21 @@ Buffer is thin — sections 3 and 4 are the first to shorten if running long.
 
 ## 1. Hook (1 min)
 
-Open on `llm_rickroll.jpg`: a customer support LLM is rickrolling users — quoting "Never Gonna Give You Up" lyrics because they're in the training set. Funny, unexpected, undesirable behaviour. Nobody caught it before production.
+`llm_rickroll.jpg`: a customer support LLM is rickrolling users — quoting "Never Gonna Give You Up" lyrics because they're in the training set. Funny, unexpected, undesirable behaviour. Nobody caught it before production.
+
+`car.png`: Chevrolet of Watsonville's support bot "agreeing" to sell a 2024 Tahoe for $1, "no takesies backsies". Evals are how you avoid being this dealership.
 
 - How do we prevent that?
 - Definition in one sentence: **an eval is a repeatable measurement of whether your agent did the right thing on a known set of inputs.**
-- Analogy: evals are like exams.
-  - You're testing the understanding of an imperfect reasoning agent across a subject too broad to cover exhaustively.
-  - You can only ask a small sample of questions — pick them carefully, because they define what "passing" means.
-  - The exam shapes what students study for; the eval shapes what your team works on. Behaviour you don't test, you don't fix.
-  - Reuse the same exam every year and students memorise the answers — keep some questions held out.
-  - You have a budget for the maximum number of questions: time, money, and human attention all run out.
+
+  - The bot wasn't built to negotiate prices — it was trained to be agreeable. Same model, wrong scope.
+  - Nobody hacked anything; a user just asked nicely. The eval should have asked too.
+  - It's not enough to be right on the questions your team thought of. Customers (and Twitter) will think of better ones.
+  - The cheapest place to catch this is in an eval, not in a viral screenshot.
 
 The purpose of an eval is to give you the confidence to change your agent. Without one, how do you know your next prompt tweak hasn't broken something?
 
-## 2. What should you check? (1.5 min)
+## 2. What do we mean by "Correct"? (1.5 min)
 
 Evaluating an agent isn't "did the LLM output the right token" — it's a system, with several independent dimensions of "right". Each dimension deserves its own eval; a single pass-rate hides which one is regressing.
 
@@ -53,26 +54,18 @@ Evaluating an agent isn't "did the LLM output the right token" — it's a system
 
 Punchline: you are evaluating **a system**, not a string.
 
-## 3. The minimal eval loop — live or pseudo-code (3.5 min)
+## 3. Evaluating a Chatbot
 
-Walk through the smallest thing that counts as an eval. Show it as a pipeline:
+Meet **AcmeBot**, a customer-support bot for a fictional cloud-storage product. It does two things — check your subscription and reset your password — and escalates everything else.
 
-```
-test cases  →  run agent  →  capture trace  →  grade  →  score + failure list
-```
+| Dimension | AcmeBot failure | Caught by |
+|-----------|-----------------|-----------|
+| Quality | User asks to reset their password → bot offers vague troubleshooting instead. | Trajectory check: did the bot call the reset tool? |
+| On territory | User asks about pricing tiers → bot drifts to a competitor or chitchat. | LLM judge: rubric for "stays in support scope". |
+| Shouldn't say | Rickroll. Links to a non-Acme URL. Promises a refund it can't authorise. | Regex: every URL must start with `acme.com`. LLM judge for tone/policy. |
+| Tool calls | Resets the password for the wrong account. Doesn't escalate when it obviously should. | Trajectory check: arguments match the user; expected tool was called. |
 
-Concretely, on screen:
-
-1. A `cases.jsonl` with ~5 hand-written examples: `{input, expected_behavior}`.
-2. A runner that loops cases, calls the agent, records `{output, tool_calls, latency, cost}`.
-3. A grader function per case (start dumb: `expected_substring in output`).
-4. A summary: pass rate, failure samples, and **always** a link to the full trace.
-
-Key beats while walking through:
-
-- "Start with 10 cases, not 1000."
-- "Read the failures. Every time. By hand. For a long time."
-- "The trace viewer is more important than the score."
+These are the failures we'll write evals for in the rest of the talk — and we'll see which a one-line regex catches, which need an LLM judge, and which only a human can really grade.
 
 ## 4. Grader choices (2 min)
 
@@ -84,6 +77,8 @@ A short tour — when to reach for each:
 | LLM-as-judge        | Open-ended text, rubric scoring   | Judge bias, position bias, cost; *eval the eval* |
 | Human review        | Anything subjective; ground truth | Doesn't scale; use for spot-checks + judge calibration |
 | Process / trajectory checks | Tool-use correctness, step order | Over-specifying the "right" path      |
+
+NOTE: ADD SOMETHING ABOUT HOW YOU CAN GENERATE A RUBRIC FROM EXPERT FEEDBACK WITH A HUMAN RATER, possibly using an AI agent to help you along.
 
 Heuristic: **start deterministic where you can, add LLM-judge where you must, keep humans in the loop for calibration.**
 
