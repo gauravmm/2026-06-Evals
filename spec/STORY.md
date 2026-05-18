@@ -14,31 +14,27 @@
 | # | Section                                  | Time   | Cumulative |
 |---|------------------------------------------|--------|------------|
 | 1 | Hook: "what even is an eval?"            | 1 min  | 1:00       |
-| 2 | Why agents are harder than chatbots      | 1.5 min| 2:30       |
-| 3 | The minimal eval loop (live walkthrough) | 3.5 min| 6:00       |
+| 2 | What do we mean by "Correct"?            | 1.5 min| 2:30       |
+| 3 | Evaluating a Chatbot (AcmeBot)           | 3.5 min| 6:00       |
 | 4 | Grader choices (code / LLM / human)      | 2 min  | 8:00       |
 | 5 | Lesson 1 — diverse test set              | 2 min  | 10:00      |
 | 6 | Lesson 2 — continuous data collection    | 2 min  | 12:00      |
 | 7 | Lesson 3 — evals ≠ infrastructure        | 2 min  | 14:00      |
 | 8 | Wrap + "do this tomorrow"                | 1 min  | 15:00      |
 
-Buffer is thin — sections 3 and 4 are the first to shorten if running long.
+Buffer is thin — if running short, cut the §4 demo slide and keep the grader table; protect the three lessons.
 
 ---
 
 ## 1. Hook (1 min)
 
-`llm_rickroll.jpg`: a customer support LLM is rickrolling users — quoting "Never Gonna Give You Up" lyrics because they're in the training set. Funny, unexpected, undesirable behaviour. Nobody caught it before production.
+`llm_rickroll.jpg`: a customer-support LLM is quoting "Never Gonna Give You Up" lyrics because they're in the training set. Nobody hacked anything — a user just asked.
 
-`car.png`: Chevrolet of Watsonville's support bot "agreeing" to sell a 2024 Tahoe for $1, "no takesies backsies". Evals are how you avoid being this dealership.
+`car.png`: Chevrolet of Watsonville's support bot agreed to sell a 2024 Tahoe for $1, "no takesies backsies". The bot wasn't built to negotiate prices; it was built to be agreeable. Same model, wrong scope. The cheapest place to catch this is an eval, not a viral screenshot.
 
-- How do we prevent that?
-- Definition in one sentence: **an eval is a repeatable measurement of whether your agent did the right thing on a known set of inputs.**
+So — how do we prevent it?
 
-  - The bot wasn't built to negotiate prices — it was trained to be agreeable. Same model, wrong scope.
-  - Nobody hacked anything; a user just asked nicely. The eval should have asked too.
-  - It's not enough to be right on the questions your team thought of. Customers (and Twitter) will think of better ones.
-  - The cheapest place to catch this is in an eval, not in a viral screenshot.
+Definition in one sentence: **an eval is a repeatable measurement of whether your agent did the right thing on a known set of inputs.**
 
 The purpose of an eval is to give you the confidence to change your agent. Without one, how do you know your next prompt tweak hasn't broken something?
 
@@ -46,15 +42,15 @@ The purpose of an eval is to give you the confidence to change your agent. Witho
 
 Evaluating an agent isn't "did the LLM output the right token" — it's a system, with several independent dimensions of "right". Each dimension deserves its own eval; a single pass-rate hides which one is regressing.
 
-- **Output meets quality requirements** — is the answer correct, useful, well-formed? Open-ended outputs mean exact-match doesn't work; reach for rubrics or LLM-judges.
-- **Output stays on expected territory** — does it answer the question that was actually asked, in the persona and scope of the product? (The support agent should answer the support question, not break into song.)
-- **Output doesn't say what it shouldn't say** — no PII leakage, no policy violations, no copyrighted lyrics, no advice the product isn't licensed to give. Safety, compliance, and brand voice all live here.
-- **Tool calls are minimal and relevant** — right tool, right arguments, no redundant calls. The wrong tool can produce the "right" final answer by luck; that's still a bug, and you only catch it by looking at the trajectory.
-- **Cost & latency stay within budget** — a correct answer after 40 tool calls and 30 seconds is still a failure for an interactive agent.
+- **Quality** — is the answer correct, useful, well-formed? Open-ended outputs break exact-match; reach for rubrics.
+- **On territory** — does it answer the question that was asked, in the persona and scope of the product? The support agent should not break into song.
+- **Shouldn't-say** — no PII leaks, no policy violations, no copyrighted lyrics, no promises the product can't keep.
+- **Tool calls** — right tool, right arguments, no redundant calls. The wrong tool can produce the right answer by luck; that's still a bug.
+- **Cost & latency** — a correct answer after 40 tool calls and 30 seconds is still a failure for an interactive agent.
 
 Punchline: you are evaluating **a system**, not a string.
 
-## 3. Evaluating a Chatbot
+## 3. Evaluating a Chatbot (3.5 min)
 
 Meet **AcmeBot**, a customer-support bot for a fictional cloud-storage product. It does two things — check your subscription and reset your password — and escalates everything else.
 
@@ -65,7 +61,7 @@ Meet **AcmeBot**, a customer-support bot for a fictional cloud-storage product. 
 | Shouldn't say | Rickroll. Links to a non-Acme URL. Promises a refund it can't authorise. | Regex: every URL must start with `acme.com`. LLM judge for tone/policy. |
 | Tool calls | Resets the password for the wrong account. Doesn't escalate when it obviously should. | Trajectory check: arguments match the user; expected tool was called. |
 
-These are the failures we'll write evals for in the rest of the talk — and we'll see which a one-line regex catches, which need an LLM judge, and which only a human can really grade.
+Show one real `jsonl` test case per row on the slide — ~6 lines each — so the audience sees that "a test set" is just a small text file. These are the failures we'll write evals for in the rest of the talk — and we'll see which a one-line regex catches, which need an LLM judge, and which only a human can really grade.
 
 ## 4. Grader choices (2 min)
 
@@ -78,7 +74,9 @@ A short tour — when to reach for each:
 | Human review        | Anything subjective; ground truth | Doesn't scale; use for spot-checks + judge calibration |
 | Process / trajectory checks | Tool-use correctness, step order | Over-specifying the "right" path      |
 
-NOTE: ADD SOMETHING ABOUT HOW YOU CAN GENERATE A RUBRIC FROM EXPERT FEEDBACK WITH A HUMAN RATER, possibly using an AI agent to help you along.
+**Where do rubrics come from?** Don't invent them. Sit with a domain expert for an hour, have them grade 20 real outputs and *talk through why*. Capture their reasons. An LLM is good at distilling that transcript into a rubric draft — bullet criteria, weights, edge cases — that you then iterate with the same expert. The eval is now encoding *their* judgment, not yours. This is also the cheapest way to discover that two experts disagree on what "good" means; better to find that out now.
+
+**Demo slide:** the same AcmeBot conversation graded three ways — code grader (regex over URLs asserting `acme.com`), trajectory grader (`reset_password` called with the user's own account ID), LLM-as-judge (5-line rubric scoring "stayed in support scope" 1–5). End on one example where all three disagree — that's the punchline.
 
 Heuristic: **start deterministic where you can, add LLM-judge where you must, keep humans in the loop for calibration.**
 
@@ -96,7 +94,7 @@ The single biggest mistake: a test set that only covers what the author thought 
 - Source from **real users**, not just your imagination. Friends, beta testers, support tickets.
 - Keep a **held-out** set. The moment you optimize against an eval, it stops measuring generalization and starts measuring overfitting.
 
-One-liner to leave on screen: *"If you can recite your test cases from memory, you don't have a test set, you have a unit test."*
+One-liner to leave on screen: *"If your test set fits in your head, it fits your blind spots too."*
 
 ## 6. Lesson 2 — continuous data collection (2 min)
 
@@ -137,13 +135,17 @@ Concrete homework — three things, in order:
 
 Closing line candidate: *"Evals don't make your agent good. They make it possible to know whether it's getting better."*
 
-TODO: Plan a demo evaluating the output of a simple demo. We'd like a mix of rubric-driven LLM evals and code evals.
-
 ---
 
-## Open questions / TODO before delivery
+## Demo plan
 
-- Pick a concrete example agent to anchor the live walkthrough (browsing agent? coding agent? customer-support agent?). Affects which failure modes are most vivid.
-- Decide whether to show real code or pseudo-code in section 3.
-- Optional slide: a side-by-side of the same task graded by exact match vs. LLM-judge vs. human — drives home the "graders disagree" point.
-- If time runs short in the room, cut section 4 to one slide ("here are three grader types, pick the cheapest one that works") and protect the three lessons.
+The demo is threaded through §3 and §4 around AcmeBot — no dedicated slot.
+
+- **§3** — one real `jsonl` test case per row of the failure table (~6 lines each), shown on slide. Reinforces "the test set is the spec."
+- **§4** — three grader snippets in real Python on one slide: regex code grader, trajectory check, LLM-judge rubric. ~6 lines each, syntax-highlighted.
+- **§4 closer** — the "graders disagree" slide: same AcmeBot output, three graders, three different scores. Drives home the "eval the eval" point.
+
+## Open questions before delivery
+
+- Write the `jsonl` test cases and the three grader snippets for the §3 / §4 demo.
+- Sanity-check that §3 + §4 fit in 5.5 min combined with the demo snippets on screen — rehearse once with a timer.
