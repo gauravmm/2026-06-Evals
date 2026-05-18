@@ -7,12 +7,15 @@
   "words": [
     "backsies",
     "chatbots",
+    "emph",
     "evals",
     "jsonl",
     "overfitting",
+    "qrcode",
     "rickroll",
     "rickrolling",
-    "takesies"
+    "takesies",
+    "tiaoma"
   ],
   "ignoreWords": [],
   "import": []

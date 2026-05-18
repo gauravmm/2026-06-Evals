@@ -2,6 +2,10 @@
 #import "@preview/metropolyst:0.1.0": (
   alert, brands, config-info, focus-slide as _focus-slide, metropolyst-theme, slide, title-slide,
 )
+#import "@preview/tiaoma:0.3.0"
+
+// Update this URL to the published talk page when ready.
+#let TALK-URL = "https://www.gauravmanek.com/lectures/2026/evals-for-ai-agents/"
 
 #let accent(body) = text(fill: rgb("#1c58a1"), body)
 #let callout(body) = block(
@@ -110,7 +114,7 @@
 == What do we mean by *"correct"*?
 
 #slide[
-  Evaluating an agent isn't "did the LLM output the right token" — it's a *system* with several independent dimensions of "right". Each deserves its own eval; a single pass-rate hides which one is regressing.
+  An agent can be wrong in *many different and creative* ways. Each deserves its own eval — a single pass-rate hides which one is failing.
 
   #v(0.5em)
 
@@ -118,7 +122,7 @@
   - *On territory* — does it answer the question that was asked, in the persona and scope of the product? The support agent should not break into song.
   - *Shouldn't-say* — no PII leaks, no policy violations, no copyrighted lyrics, no promises the product can't keep.
   - *Tool calls* — right tool, right arguments, no redundant calls.
-  - *Cost & latency* — a correct answer after 40 tool calls and 30 seconds is still a failure.
+  - *Cost & latency* — a correct answer after 40 tool calls and 4 minutes is still a failure.
 
   #v(0.5fr)
 
@@ -141,17 +145,17 @@
     inset: 7pt,
     stroke: grader-table-stroke,
     [*Grader*], [*Good for*], [*Watch out for*],
-    [Exact / regex],
+    [*Exact / regex*],
     [Structured outputs, tool args, URL & format checks],
     [Brittle to formatting; false negatives on cosmetic drift],
 
-    [Code-exec],
+    [*Code-exec*],
     [Generated code, math, anything with an executable ground truth],
     [Sandboxing; flaky tests; off-by-one in the test itself],
 
-    [Trajectory check], [Tool-use correctness, step order], [Over-specifying the "right" path],
-    [LLM-as-judge], [Open-ended text, rubric scoring], [Judge bias, position bias, cost; *eval the eval*],
-    [Human review], [Anything subjective; ground truth], [Doesn't scale; use for spot-checks + judge calibration],
+    [*Trajectory check*], [Tool-use correctness, step order], [Over-specifying the "right" path],
+    [*LLM Judge*], [Open-ended text, *rubric scoring*], [Judge bias, position bias, cost],
+    [*Human review*], [Anything subjective; ground truth], [Doesn't scale; use for spot-checks + judge calibration],
   )
 
   #v(0.5em)
@@ -208,7 +212,7 @@
 
     [Shouldn't-say],
     [Rickroll. Non-Acme URL. Promises a refund it can't authorise.],
-    [*URL check* (regex); *LLM Judge* for tone/policy.],
+    [*URL check* (regex); \ *LLM Judge* for tone/policy.],
 
     [Tool calls],
     [Resets the password for the wrong account. Doesn't escalate when it obviously should.],
@@ -355,21 +359,44 @@
 
 == Do this tomorrow
 
-#slide[
-  *Three things, in order:*
++ *Write 10 test cases by hand today.* Don't overthink the format — `jsonl` is fine.
 
-  + *Write 10 test cases by hand today.* Don't overthink the format — `jsonl` is fine.
++ *Wire up trace logging* for every agent run (dev + prod). If you can't replay a failure, you can't fix it.
 
-  + *Wire up trace logging* for every agent run (dev + prod). If you can't replay a failure, you can't fix it.
++ *Schedule 30 minutes a week* to read real production traces and add new test cases from them.
 
-  + *Schedule 30 minutes a week* to read real production traces and add new test cases from them.
 
-  #v(1fr)
+// ============================================================
+// Conclusion + QR
+// ============================================================
 
-  #align(center)[
-    #text(size: 1.15em, weight: 600, fill: rgb("#1c58a1"))[Evals don't make your agent good.]
+#slide(
+  config: config-page(header: none),
+)[
+  #grid(
+    columns: (1.2fr, 0.8fr),
+    align: (center + horizon, center + horizon),
+    column-gutter: 2.5em,
+    [
+      #text(size: 1.35em, weight: 600, fill: rgb("#1c58a1"))[Evals don't make your agent good.]
 
-    #text(size: 1.15em, weight: 600, fill: rgb("#1c58a1"))[They make it possible to know whether it's getting better.]
-  ]
-  #v(0.5fr)
+      #v(0.6em)
+
+      #text(
+        size: 1.35em,
+        weight: 600,
+        fill: rgb("#1c58a1"),
+      )[They make it possible to know whether it's #emph[getting better].]
+    ],
+    [
+      #align(center + horizon)[
+        #box(fill: color.rgb("#fff"), inset: 1em, radius: .25em, stroke: 2pt + color.rgb("#444"))[
+          #link(TALK-URL)[
+            #tiaoma.qrcode(TALK-URL, options: (scale: 4.0), width: 8cm)
+          ]
+          *Scan for more!*
+        ]
+      ]
+    ],
+  )
 ]
