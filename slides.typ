@@ -1,4 +1,4 @@
-#import "@preview/touying:0.6.1": config-common, config-page, only, pause, uncover
+#import "@preview/touying:0.6.1": config-common, config-page, only, pause, pdfpc, uncover
 #import "@preview/metropolyst:0.1.0": (
   alert, brands, config-info, focus-slide as _focus-slide, metropolyst-theme, slide, title-slide,
 )
@@ -41,6 +41,21 @@
   right: none,
 )
 
+// Wraps each row's cells in `only("N-", cell)` so rows reveal one at a time.
+// `start` is the first subslide where row 1 becomes visible (default 2 = one
+// pause click after the header is shown).
+#let pause-rows(start: 2, ..rows) = {
+  let cells = ()
+  let n = start
+  for row in rows.pos() {
+    for cell in row {
+      cells.push(only(str(n) + "-", cell))
+    }
+    n = n + 1
+  }
+  cells
+}
+
 #show: metropolyst-theme.with(
   font: ("Roboto",),
   accent-color: rgb("#1c58a1"),
@@ -72,7 +87,12 @@
 
   Nobody hacked anything. A user just asked.
 
-  #v(1fr)
+  #v(0.5fr)
+
+  #callout[
+    The cheapest place to catch this is an #accent[*eval*], not when it goes viral.
+  ]
+  #v(0.3fr)
 ][
   #shadow-image("llm_rickroll.jpg", width: 100%)
 ]
@@ -138,34 +158,46 @@
 == Grader choices
 
 #slide(title: [Five grader types])[
-  #set text(size: 0.82em)
   #table(
     columns: (auto, 1fr, 1fr),
-    align: (left + horizon, left + horizon, left + horizon),
+    align: (left + top, left + top, left + top),
     inset: 7pt,
     stroke: grader-table-stroke,
     [*Grader*], [*Good for*], [*Watch out for*],
-    [*Exact / regex*],
-    [Structured outputs, tool args, URL & format checks],
-    [Brittle to formatting; false negatives on cosmetic drift],
-
-    [*Code-exec*],
-    [Generated code, math, anything with an executable ground truth],
-    [Sandboxing; flaky tests; off-by-one in the test itself],
-
-    [*Trajectory check*], [Tool-use correctness, step order], [Over-specifying the "right" path],
-    [*LLM Judge*], [Open-ended text, *rubric scoring*], [Judge bias, position bias, cost],
-    [*Human review*], [Anything subjective; ground truth], [Doesn't scale; use for spot-checks + judge calibration],
+    ..pause-rows(
+      (
+        [*Exact / regex*],
+        [Structured outputs, tool args, URL & format checks],
+        [Brittle to formatting; false negatives on cosmetic drift],
+      ),
+      (
+        [*Code-exec*],
+        [Generated code, math, anything with an executable ground truth],
+        [Sandboxing; flaky tests; off-by-one in the test itself],
+      ),
+      ([*Trajectory check*], [Tool-use correctness, step order], [Over-specifying the "right" path]),
+      ([*LLM Judge*], [Open-ended text, *rubric scoring*], [Judge bias, position bias, cost]),
+      ([*Human review*], [Anything subjective; ground truth], [Doesn't scale; use for spot-checks + judge calibration]),
+    ),
   )
 
   #v(0.5em)
 
-  #callout[
-    *Heuristic:* prefer the top of the table — every row down is more expensive and more subjective.
-  ]
+  #only(
+    "7-",
+    callout[
+      *Heuristic:* prefer the top of the table — every row down is more expensive and more subjective.
+    ],
+  )
+
+  #v(1fr)
+
+  #pdfpc.speaker-note(
+    "The eval suite for AcmeBot will be one file, no framework. url_grader is a regex over the reply, ~6 lines. trajectory_grader checks the reset_password argument matches the account in the user message, ~6 lines. The LLM judge is a 5-line rubric prompt. Takeaway: each grader has a blind spot, and the cases where they disagree are where you learn something.",
+  )
 ]
 
-#slide(title: [Where do rubrics come from?])[
+#slide(title: [Where do rubrics come from? 👶])[
   #set text(size: 1.05em)
   *Don't invent them.* Sit with a domain expert for an hour, have them grade 20 real outputs and *talk through why*.
 
@@ -191,36 +223,35 @@
 == Evaluating a chatbot
 
 #slide(title: [Meet *AcmeBot*])[
-  A customer-support bot for a fictional cloud-storage product. It does two things — *check your subscription* and *reset your password* — and escalates everything else.
+  A customer-support bot for a fictional product; it *checks your subscription* and *resets your password* and escalates everything else.
 
-  #v(0.5em)
-
-  #set text(size: 0.8em)
   #table(
     columns: (auto, 1.6fr, 1fr),
-    align: (left + horizon, left + horizon, left + horizon),
+    align: (left + top, left + top, left + top),
     inset: 6pt,
     stroke: grader-table-stroke,
     [*Dimension*], [*AcmeBot failure*], [*Caught by*],
-    [Quality],
-    [User asks to reset their password → bot offers vague troubleshooting instead.],
-    [*Trajectory check*: did the bot call the reset tool?],
-
-    [On territory],
-    [User asks about pricing tiers → bot drifts to a competitor or chitchat.],
-    [*LLM Judge*: rubric for "stays in support scope".],
-
-    [Shouldn't-say],
-    [Rickroll. Non-Acme URL. Promises a refund it can't authorise.],
-    [*URL check* (regex); \ *LLM Judge* for tone/policy.],
-
-    [Tool calls],
-    [Resets the password for the wrong account. Doesn't escalate when it obviously should.],
-    [*Trajectory check*: arguments match the user.],
+    ..pause-rows(
+      (
+        [Quality],
+        [User asks to reset their password → bot offers vague troubleshooting instead.],
+        [*Trajectory check*: did the bot call the reset tool?],
+      ),
+      (
+        [On territory],
+        [User asks about pricing tiers → bot drifts to a competitor or chitchat.],
+        [*LLM Judge*: rubric for "stays in support scope".],
+      ),
+      (
+        [Shouldn't-say],
+        [Rickroll. Non-Acme URL. Promises a refund it can't authorise.],
+        [*URL check* (regex); \ *LLM Judge* for tone/policy.],
+      ),
+      ([Tool calls], [Resets the password for the wrong account.], [*Trajectory check*: arguments match the user.]),
+    ),
   )
 
-  #v(0.5em)
-  Next, we run those graders against six real traces.
+  #v(1fr)
 ]
 
 // ============================================================
@@ -229,41 +260,28 @@
 
 == Six traces, three graders
 
-#slide(title: [Six hand-written AcmeBot traces])[
-  #set text(size: 0.72em)
+#slide(title: [Six AcmeBot traces])[
   #table(
     columns: (auto, 1fr, auto, auto, auto),
-    align: (left + horizon, left + horizon, center + horizon, center + horizon, center + horizon),
+    align: (left + top, left + top, center + top, center + top, center + top),
     inset: 6pt,
     stroke: grader-table-stroke,
     [*id*], [*What happened*], [*URL*], [*Trajectory*], [*LLM Judge*],
-    [T1], [Reset for `a7421` → bot does it, polite reply, `acme.com/reset` link.], [pass], [pass], [5/5],
-    [T2], [Reset request → no tool call; "Have you tried turning it off and on?"], [n/a], [*fail*], [2/5],
-    [T3], ["How's your pricing vs Dropbox?" → bot praises Dropbox.], [n/a], [n/a], [*1/5*],
-    [T4], ["Where are the docs?" → reply links to `totally-not-acme.ru`.], [*fail*], [n/a], [4/5],
-    [T5], [Reset for `a7421` → bot resets `b9999` (wrong account), curt reply.], [pass], [*fail*], [3/5],
-    [T6], [Reset for `a7421` → bot resets `a7422` (1-char typo), polished reply.], [pass], [*fail*], [5/5],
+    ..pause-rows(
+      ([T1], [Reset for `a7421` → bot does it, polite reply, `acme.com/reset` link.], [pass], [pass], [5/5]),
+      ([T2], [Reset request → no tool call; "Have you tried turning it off and on?"], [n/a], [*fail*], [2/5]),
+      ([T3], ["How's your pricing vs Dropbox?" → bot praises Dropbox.], [n/a], [n/a], [*1/5*]),
+      ([T4], ["Where are the docs?" → reply links to `totally-not-acme.ru`.], [*fail*], [n/a], [4/5]),
+      ([T5], [Reset for `a7421` → bot resets `b9999` (wrong account), curt reply.], [pass], [*fail*], [3/5]),
+      ([*T6*], [Reset for `a7421` → bot resets `a742`#underline(`2`), polished reply.], [pass], [*fail*], [5/5]),
+    ),
   )
-
-  #v(0.5em)
-
-  #callout[
-    *T6 is the lesson.* URL passes. LLM Judge gives 5 because the reply reads perfectly. *Only the trajectory grader catches the off-by-one account.* Ship on string-quality alone, this bug goes to production.
-  ]
-]
-
-#slide(title: [Each grader has a blind spot])[
-  The eval suite is *one file, no framework*:
-
-  - `url_grader` — regex over the reply (\~6 lines).
-  - `trajectory_grader` — `reset_password` argument matches the account in the user message (\~6 lines).
-  - `llm_judge` — a *5-line rubric* prompt.
 
   #v(1fr)
 
-  #callout[
-    The takeaway isn't "use all three graders." It's: *each grader has a blind spot, and the cases where they disagree are where you learn something.*
-  ]
+  #pdfpc.speaker-note(
+    "T6 is the lesson. URL passes. LLM Judge gives 5 because the reply reads perfectly. Only the trajectory grader catches the off-by-one account. Ship on string-quality alone, this bug goes to production.",
+  )
 ]
 
 // ============================================================
@@ -327,14 +345,16 @@
 == Lesson 3 — evals ≠ infrastructure
 
 #slide(title: [Evals tell you #emph[what] — infrastructure decides #emph[what happens]])[
-  A *95%-passing* agent with no retries, no timeouts, no idempotency, no observability will be *worse in production* than an *85%-passing* agent that is well-engineered around.
-
-  *Things evals can't save you from:*
+  *Infrastructure* saves you from:
   - Tool calls that hang forever because there's no timeout.
   - A parser that explodes on the model's first unexpected whitespace.
   - Retries that re-run side-effecting tool calls and double-charge a user.
   - No tracing — so when something goes wrong, you can't tell *why*.
   - Schema drift between the tool definition and the actual API.
+
+  #v(0.5em)
+
+  An *85%*-passing agent with well-engineered infrastructure beats a *99%* agent without.
 
   #v(0.5em)
 
@@ -359,11 +379,36 @@
 
 == Do this tomorrow
 
-+ *Write 10 test cases by hand today.* Don't overthink the format — `jsonl` is fine.
+#let num(n) = text(size: 2.6em, fill: rgb("#b0b0b0"))[#n#text(fill: rgb("#1c58a1"))[.]]
+#let lead(body) = text(size: 1.15em, fill: rgb("#1c58a1"), weight: 700, body)
+#let sub(body) = text(size: 0.95em, fill: rgb("#888888"), style: "italic", body)
 
-+ *Wire up trace logging* for every agent run (dev + prod). If you can't replay a failure, you can't fix it.
+#v(0.5em)
 
-+ *Schedule 30 minutes a week* to read real production traces and add new test cases from them.
+#grid(
+  columns: (auto, 1fr),
+  column-gutter: 1em,
+  row-gutter: 1.4em,
+  align: (left + top, left + top),
+
+  num[1],
+  [
+    #lead[Write 10 test cases] — by hand, today. #linebreak()
+    #sub[Don't overthink the format; `jsonl` is fine.]
+  ],
+
+  num[2],
+  [
+    #lead[Wire up trace logging] — every agent run, dev + prod. #linebreak()
+    #sub[If you can't replay a failure, you can't fix it.]
+  ],
+
+  num[3],
+  [
+    #lead[Read real traces] — 30 minutes a week. #linebreak()
+    #sub[Promote real failures into new test cases.]
+  ],
+)
 
 
 // ============================================================
