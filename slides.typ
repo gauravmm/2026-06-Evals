@@ -83,7 +83,7 @@
   #v(0.5fr)
 
   #callout[
-    The cheapest place to catch this is an #accent[*eval*], not a viral screenshot.
+    The cheapest place to catch this is an #accent[*eval*], not when it goes viral.
   ]
 ][
   #shadow-image("car.png", width: 100%)
@@ -91,11 +91,15 @@
 
 #plain-focus-slide[
   #v(1fr)
-  #text(size: 1.3em)[An #accent[*eval*] is a *repeatable measurement* of whether your agent did the right thing on a *known set of inputs*.]
+  #text(
+    size: 1.3em,
+  )[An #accent[*eval*] is a *repeatable measurement* of whether your agent did the right thing on a *known set of inputs*.]
 
   #v(2fr)
 
-  #text(size: 0.85em)[An eval is what gives you the confidence to *change* your agent — to know your next prompt tweak hasn't broken something.]
+  #text(
+    size: 0.85em,
+  )[An eval is what gives you the confidence to *change* your agent — to know your next prompt tweak hasn't broken something.]
   #v(1fr)
 ]
 
@@ -137,8 +141,14 @@
     inset: 7pt,
     stroke: grader-table-stroke,
     [*Grader*], [*Good for*], [*Watch out for*],
-    [Exact / regex], [Structured outputs, tool args, URL & format checks], [Brittle to formatting; false negatives on cosmetic drift],
-    [Code-exec], [Generated code, math, anything with an executable ground truth], [Sandboxing; flaky tests; off-by-one in the test itself],
+    [Exact / regex],
+    [Structured outputs, tool args, URL & format checks],
+    [Brittle to formatting; false negatives on cosmetic drift],
+
+    [Code-exec],
+    [Generated code, math, anything with an executable ground truth],
+    [Sandboxing; flaky tests; off-by-one in the test itself],
+
     [Trajectory check], [Tool-use correctness, step order], [Over-specifying the "right" path],
     [LLM-as-judge], [Open-ended text, rubric scoring], [Judge bias, position bias, cost; *eval the eval*],
     [Human review], [Anything subjective; ground truth], [Doesn't scale; use for spot-checks + judge calibration],
@@ -188,10 +198,21 @@
     inset: 6pt,
     stroke: grader-table-stroke,
     [*Dimension*], [*AcmeBot failure*], [*Caught by*],
-    [Quality], [User asks to reset their password → bot offers vague troubleshooting instead.], [*Trajectory check*: did the bot call the reset tool?],
-    [On territory], [User asks about pricing tiers → bot drifts to a competitor or chitchat.], [*LLM Judge*: rubric for "stays in support scope".],
-    [Shouldn't-say], [Rickroll. Non-Acme URL. Promises a refund it can't authorise.], [*URL check* (regex); *LLM Judge* for tone/policy.],
-    [Tool calls], [Resets the password for the wrong account. Doesn't escalate when it obviously should.], [*Trajectory check*: arguments match the user.],
+    [Quality],
+    [User asks to reset their password → bot offers vague troubleshooting instead.],
+    [*Trajectory check*: did the bot call the reset tool?],
+
+    [On territory],
+    [User asks about pricing tiers → bot drifts to a competitor or chitchat.],
+    [*LLM Judge*: rubric for "stays in support scope".],
+
+    [Shouldn't-say],
+    [Rickroll. Non-Acme URL. Promises a refund it can't authorise.],
+    [*URL check* (regex); *LLM Judge* for tone/policy.],
+
+    [Tool calls],
+    [Resets the password for the wrong account. Doesn't escalate when it obviously should.],
+    [*Trajectory check*: arguments match the user.],
   )
 
   #v(0.5em)
