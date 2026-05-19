@@ -5,7 +5,7 @@
 #import "@preview/tiaoma:0.3.0"
 
 // Update this URL to the published talk page when ready.
-#let TALK-URL = "https://www.gauravmanek.com/lectures/2026/evals-for-ai-agents/"
+#let TALK-URL = "https://www.gauravmanek.com/lectures/2026/evals/"
 
 #let accent(body) = text(fill: rgb("#1c58a1"), body)
 #let callout(body) = block(
