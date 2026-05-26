@@ -80,7 +80,7 @@
 // §1 - Hook
 // ============================================================
 
-#slide(title: [A customer-support LLM, rickrolling users], composer: (3fr, 2fr))[
+#slide(title: [A customer-support LLM, rickrolling users], composer: (1fr, 1fr))[
   #v(0.3fr)
 
   Quoting *"Never Gonna Give You Up"* lyrics — because they're in the training set.
@@ -97,12 +97,12 @@
   #shadow-image("llm_rickroll.jpg", width: 100%)
 ]
 
-#slide(title: [The bot wasn't built to negotiate prices], composer: (3fr, 2fr))[
+#slide(title: [The bot wasn't built to negotiate prices], composer: (1fr, 1fr))[
   #v(0.3fr)
 
   Chevrolet of Watsonville's support bot agreed to sell a 2024 Tahoe for *\$1* — "no takesies backsies".
 
-  It wasn't built to negotiate; it was built to be *agreeable*. Same model, wrong scope.
+  LLMs are *agreeable*.
 
   #v(0.5fr)
 
@@ -110,7 +110,7 @@
     The cheapest place to catch this is an #accent[*eval*], not when it goes viral.
   ]
 ][
-  #shadow-image("car.png", width: 100%)
+  #shadow-image("car.png", width: 120mm)
 ]
 
 #plain-focus-slide[
@@ -120,7 +120,7 @@
   )[An #accent[*eval*] is a *repeatable measurement* of whether your agent did the right thing on a *known set of inputs*.]
 
   #v(2fr)
-
+  #pause
   #text(
     size: 0.85em,
   )[An eval is what gives you the confidence to *change* your agent — to know your next prompt tweak hasn't broken something.]
